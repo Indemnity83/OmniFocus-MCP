@@ -64,7 +64,10 @@ describe('schema description budget (#105)', () => {
     // before was 52 chars, too little for three new fields. Deliberate, not drift.
     // Raised from 8300 to 8400 for the create_folder tool (#149), ~170 chars for
     // four fields against ~80 of headroom. Deliberate, not drift.
-    expect(total).toBeLessThanOrEqual(8400);
+    // Raised from 8400 to 8600 in this fork, where create_folder, add_attachment
+    // and the edit_item description fixes land together (8545). Each fits its own
+    // PR's ceiling; only the combination needs the room. Deliberate, not drift.
+    expect(total).toBeLessThanOrEqual(8600);
   });
 
   it('keeps query_omnifocus — the historical worst offender — under its own budget', () => {
