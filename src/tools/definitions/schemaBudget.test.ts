@@ -72,7 +72,9 @@ describe('schema description budget (#105)', () => {
     // Raised from 8600 to 8900 in this fork for upstream PRs #151 (synchronize),
     // #153 (taskId filter) and #163 (edit_tag) merged on top (8881).
     // Deliberate, not drift.
-    expect(total).toBeLessThanOrEqual(8900);
+    // Raised from 8900 to 9100 in this fork for "Complete with last action" and
+    // single-action lists on add_project and edit_item (9032). Deliberate, not drift.
+    expect(total).toBeLessThanOrEqual(9100);
   });
 
   it('keeps query_omnifocus — the historical worst offender — under its own budget', () => {

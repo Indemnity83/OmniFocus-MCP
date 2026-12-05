@@ -36,6 +36,10 @@ export function generateAppleScript(params: AddProjectParams): string {
   if (params.singleActionList && params.sequential) {
     throw new Error('A single-action list cannot be sequential: pass singleActionList or sequential, not both.');
   }
+  // A single-action list never completes itself, so the setting would do nothing.
+  if (params.singleActionList && params.completedByChildren !== undefined) {
+    throw new Error('Complete with last action does not apply to a single-action list.');
+  }
 
   // Sanitize and prepare parameters for AppleScript
   const name = escapeAppleScriptString(params.name);

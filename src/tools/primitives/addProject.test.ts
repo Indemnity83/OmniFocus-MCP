@@ -155,3 +155,11 @@ describe('addProject single-action lists', () => {
     );
   });
 });
+
+describe('addProject single-action list with "Complete with last action" (fork, both features merged)', () => {
+  it('refuses the combination before creating anything', () => {
+    expect(() => generateAppleScript(makeParams({ singleActionList: true, completedByChildren: true }))).toThrow(
+      /does not apply to a single-action list/
+    );
+  });
+});

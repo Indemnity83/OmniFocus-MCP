@@ -66,7 +66,7 @@ export interface EditItemParams {
 export class EditItemParamError extends Error {}
 
 /** Fields the script only writes for a project. On a task they would be skipped. */
-const PROJECT_ONLY_FIELDS = ['newFolderName', 'newProjectStatus', 'markReviewed', 'newReviewInterval'] as const;
+const PROJECT_ONLY_FIELDS = ['newFolderName', 'newProjectStatus', 'markReviewed', 'newReviewInterval', 'newSingleActionList'] as const;
 
 /**
  * Refuse field combinations that can't mean what the caller intends. The #138
@@ -89,13 +89,15 @@ export function validateEditParams(params: EditItemParams): string | null {
       return `${projectOnly.join(', ')} ${projectOnly.length === 1 ? 'applies' : 'apply'} to projects only.`;
     }
   }
-  if (params.itemType === 'task' && params.newSingleActionList !== undefined) {
-    return 'newSingleActionList applies to projects only.';
-  }
   // OmniFocus refuses a sequential single-action list outright; say so before
   // any other change in the call lands.
   if (params.newSingleActionList === true && params.newSequential === true) {
     return 'A single-action list cannot be sequential: pass newSingleActionList or newSequential, not both.';
+  }
+  // The script's own guard checks the project as it stands, before this call
+  // turns it into a single-action list, so the combination is caught here.
+  if (params.newSingleActionList === true && params.newCompletedByChildren !== undefined) {
+    return 'Complete with last action does not apply to a single-action list.';
   }
   return null;
 }

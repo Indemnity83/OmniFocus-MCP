@@ -536,3 +536,22 @@ describe('newSingleActionList', () => {
     expect(off).toBeLessThan(script.indexOf('set sequential of foundItem to true'));
   });
 });
+
+describe('single-action lists with the other project settings (fork, both features merged)', () => {
+  it('names newSingleActionList with the other project-only fields on a task', () => {
+    expect(() => generateAppleScript(makeParams({ newSingleActionList: true, markReviewed: true }))).toThrow(
+      'markReviewed, newSingleActionList apply to projects only.'
+    );
+  });
+
+  it('refuses "Complete with last action" on a project being made a single-action list', () => {
+    expect(() =>
+      generateAppleScript({ itemType: 'project', id: 'P1', newSingleActionList: true, newCompletedByChildren: true })
+    ).toThrow(/does not apply to a single-action list/);
+  });
+
+  it('allows it on a project being turned back into a parallel one', () => {
+    const script = generateAppleScript({ itemType: 'project', id: 'P1', newSingleActionList: false, newCompletedByChildren: true });
+    expect(script).toContain('set completed by children of foundItem to true');
+  });
+});
