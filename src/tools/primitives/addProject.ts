@@ -24,12 +24,19 @@ export interface AddProjectParams {
   sequential?: boolean; // Whether tasks should be sequential or parallel
   completedByChildren?: boolean; // "Complete with last action": complete when the last task is done
   repeat?: RepetitionSpec; // Repetition rule (#116)
+  singleActionList?: boolean; // Create a single-action list rather than a project
 }
 
 /**
  * Generate pure AppleScript for project creation
  */
 export function generateAppleScript(params: AddProjectParams): string {
+  // OmniFocus refuses a sequential single-action list outright; say so before
+  // anything is created.
+  if (params.singleActionList && params.sequential) {
+    throw new Error('A single-action list cannot be sequential: pass singleActionList or sequential, not both.');
+  }
+
   // Sanitize and prepare parameters for AppleScript
   const name = escapeAppleScriptString(params.name);
   const note = params.note ? escapeAppleScriptString(params.note, { preserveNewlines: true }) : '';
@@ -95,6 +102,9 @@ export function generateAppleScript(params: AddProjectParams): string {
         ${params.repeat ? `
           -- Set the repetition rule (#116) after the dates; see repetitionRuleScript.
           ${repetitionRuleScript('newProject', params.repeat, { isProject: true })}` : ''}
+        ${params.singleActionList ? `
+          -- A single-action list (after \`sequential\`, which it overrides)
+          set singleton action holder of newProject to true` : ''}
 
         -- Get the project ID
         set projectId to id of newProject as string
