@@ -21,6 +21,7 @@ import * as getPerspectiveViewTool from './tools/definitions/getPerspectiveView.
 import * as listTagsTool from './tools/definitions/listTags.js';
 import * as createTagTool from './tools/definitions/createTag.js';
 import * as createFolderTool from './tools/definitions/createFolder.js';
+import * as editTagTool from './tools/definitions/editTag.js';
 
 /**
  * Server construction, factored out of `server.ts` (issue #80).
@@ -198,6 +199,13 @@ export function createOmniFocusServer(): BuiltServer {
     "Create a folder, optionally nested in an existing folder",
     createFolderTool.schema.shape,
     withUpgradeNudge(createFolderTool.handler)
+  );
+
+  server.tool(
+    "edit_tag",
+    "Rename, move, or reconfigure an existing tag",
+    editTagTool.schema.shape,
+    withUpgradeNudge(editTagTool.handler)
   );
 
   rejectUnknownArguments(server);
