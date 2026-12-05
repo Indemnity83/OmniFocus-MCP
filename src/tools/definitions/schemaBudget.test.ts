@@ -69,7 +69,10 @@ describe('schema description budget (#105)', () => {
     // Raised from 8400 to 8600 in this fork, where create_folder, add_attachment
     // and the edit_item description fixes land together (8545). Each fits its own
     // PR's ceiling; only the combination needs the room. Deliberate, not drift.
-    expect(total).toBeLessThanOrEqual(8600);
+    // Raised from 8600 to 8900 in this fork for upstream PRs #151 (synchronize),
+    // #153 (taskId filter) and #163 (edit_tag) merged on top (8881).
+    // Deliberate, not drift.
+    expect(total).toBeLessThanOrEqual(8900);
   });
 
   it('keeps query_omnifocus — the historical worst offender — under its own budget', () => {
